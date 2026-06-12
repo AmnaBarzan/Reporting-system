@@ -1,0 +1,89 @@
+{
+  "name": "cover_page_redesign_v2",
+  "pages": [
+    {
+      "page_size": [446.25, 631.5],
+      "components": [
+        {
+          "id": "header_bg",
+          "type": "rect",
+          "x": 0, "y": 631.5, "width": 446.25, "height": 70,
+          "style": { "bgColor": "#111111" }
+        },
+        {
+          "id": "report_title",
+          "type": "text",
+          "x": 20, "y": 622, "width": 250, "height": 20,
+          "style": { "fontSize": 10, "color": "#9B79E6" },
+          "static_content": "Inclusiveness Evaluation Report for"
+        },
+        {
+          "id": "tool_name",
+          "type": "text",
+          "x": 20, "y": 600, "width": 406, "height": 40,
+          "style": { "fontSize": 16, "font": "Helvetica-Bold", "color": "#FFFFFF" },
+          "binding": { "source": "tool_name" }
+        },
+        {
+          "id": "overall_donut",
+          "type": "donut_chart",
+          "x": 363, "y": 615, "width": 60, "height": 60,
+          "style": { "accentColor": "#FFF069" },
+          "binding": { "source": "mdii_score" }
+        },
+
+        {
+          "id": "best_dim_card",
+          "type": "score_card",
+          "x": 20, "y": 545, "width": 130, "height": 55,
+          "style": { "bgColor": "#DAF3E5", "color": "#067A42", "fontSize": 18, "label": "Strongest Dimension" },
+          "binding": { "source": "best_score" }
+        },
+        {
+          "id": "worst_dim_card",
+          "type": "score_card",
+          "x": 158, "y": 545, "width": 130, "height": 55,
+          "style": { "bgColor": "#FFFDE5", "color": "#FF2A2A", "fontSize": 18, "label": "Weakest Dimension" },
+          "binding": { "source": "worst_score" }
+        },
+        {
+          "id": "overall_card",
+          "type": "score_card",
+          "x": 296, "y": 545, "width": 130, "height": 55,
+          "style": { "bgColor": "#EDE8FA", "color": "#9B79E6", "fontSize": 18, "label": "Overall MDII Score" },
+          "binding": { "source": "mdii_score" }
+        },
+
+        {
+          "id": "exec_summary_label",
+          "type": "text",
+          "x": 20, "y": 470, "width": 400, "height": 16,
+          "style": { "fontSize": 10, "font": "Helvetica-Bold", "color": "#111111" },
+          "static_content": "Executive Summary"
+        },
+        {
+          "id": "exec_summary_text",
+          "type": "text",
+          "x": 20, "y": 450, "width": 406, "height": 130,
+          "style": { "fontSize": 9, "leading": 13, "color": "#333333" },
+          "binding": { "source": "narrative.executive_summary" }
+        },
+
+        {
+          "id": "dimension_chart_label",
+          "type": "text",
+          "x": 20, "y": 290, "width": 400, "height": 16,
+          "style": { "fontSize": 10, "font": "Helvetica-Bold", "color": "#111111" },
+          "static_content": "Dimension Performance Overview"
+        },
+        {
+          "id": "dimension_bar_chart",
+          "type": "bar_chart",
+          "x": 20, "y": 270, "width": 406, "height": 170,
+          "style": { "fontSize": 8.5 },
+          "binding": { "source": "dimension_dict" }
+        }
+      ]
+    }
+  ]
+}

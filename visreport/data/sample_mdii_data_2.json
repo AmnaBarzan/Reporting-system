@@ -1,0 +1,19 @@
+{
+  "tool_name": "WaterWise Irrigation Advisory Platform for Smallholder Farmers",
+  "mdii_score": 41,
+  "best_dimension": "Accessibility",
+  "best_score": 70,
+  "worst_dimension": "Risks and Harms",
+  "worst_score": 22,
+  "worst_subdimension": "Data Privacy Safeguards",
+  "best_indicator": "Offline Functionality",
+  "worst_indicator": "Consent and Data Use Disclosure",
+  "dimension_dict": {
+    "Accessibility": 70,
+    "Beneficial Impact": 55,
+    "Co-Creation and Governance": 44,
+    "Ethical and Responsible Innovation": 30,
+    "Risks and Harms": 22,
+    "Supportive Ecosystem": 48
+  }
+}

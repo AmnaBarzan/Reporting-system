@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>VisReport Canvas — Layout Builder</title>
+<style>
+  :root {
+    --bg: #1b1b1f;
+    --panel: #242429;
+    --panel-2: #2d2d33;
+    --border: #3a3a42;
+    --text: #e8e8ec;
+    --text-dim: #9a9aa4;
+    --accent: #7c5cff;
+    --accent-soft: #2a2440;
+    --page-bg: #ffffff;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    display: flex;
+    height: 100vh;
+    overflow: hidden;
+    font-size: 13px;
+  }
+
+  /* ---- Left palette ---- */
+  #palette {
+    width: 150px;
+    background: var(--panel);
+    border-right: 1px solid var(--border);
+    padding: 14px 10px;
+    flex-shrink: 0;
+    overflow-y: auto;
+  }
+  #palette h3 {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-dim);
+    margin: 4px 0 10px;
+    font-weight: 600;
+  }
+  .palette-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 8px 10px;
+    margin-bottom: 6px;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text);
+    cursor: pointer;
+    text-align: left;
+    font-size: 12px;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .palette-btn:hover { border-color: var(--accent); background: var(--accent-soft); }
+  .swatch {
+    width: 14px; height: 14px; border-radius: 3px; flex-shrink: 0;
+    border: 1px solid rgba(255,255,255,0.15);
+  }
+
+  .file-actions { margin-top: 18px; border-top: 1px solid var(--border); padding-top: 14px; }
+  .file-actions button {
+    width: 100%; padding: 8px; margin-bottom: 6px;
+    background: var(--accent); color: #fff; border: none; border-radius: 6px;
+    cursor: pointer; font-size: 12px; font-weight: 600;
+  }
+  .file-actions button.secondary {
+    background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
+  }
+  .file-actions button:hover { opacity: 0.9; }
+
+  /* ---- Center canvas ---- */
+  #canvas-wrap {
+    flex: 1;
+    overflow: auto;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 30px;
+  }
+  #page {
+    position: relative;
+    width: 580px;   /* 446.25pt * 1.3 */
+    height: 821px;  /* 631.5pt * 1.3 */
+    background: var(--page-bg);
+    box-shadow: 0 4px 30px rgba(0,0,0,0.5);
+    flex-shrink: 0;
+  }
+  .comp {
+    position: absolute;
+    border: 1px dashed rgba(124,92,255,0.5);
+    cursor: move;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    color: #333;
+    user-select: none;
+    box-sizing: border-box;
+  }
+  .comp.selected { border: 2px solid var(--accent); box-shadow: 0 0 0 2px rgba(124,92,255,0.25); }
+  .comp .resize-handle {
+    position: absolute; right: 0; bottom: 0;
+    width: 12px; height: 12px;
+    background: var(--accent);
+    cursor: nwse-resize;
+    border-radius: 2px 0 0 0;
+  }
+  .comp .comp-label {
+    pointer-events: none;
+    padding: 2px 4px;
+    line-height: 1.3;
+    text-align: center;
+    word-break: break-word;
+  }
+  .comp-type-text { background: rgba(124,92,255,0.06); }
+  .comp-type-score_card { }
+  .comp-type-donut_chart { border-radius: 50%; }
+  .comp-type-bar_chart { background: repeating-linear-gradient(180deg, rgba(0,0,0,0.04) 0 14px, transparent 14px 28px); }
+  .comp-type-rect { }
+
+  /* ---- Right properties panel ---- */
+  #props {
+    width: 270px;
+    background: var(--panel);
+    border-left: 1px solid var(--border);
+    padding: 14px;
+    overflow-y: auto;
+    flex-shrink: 0;
+  }
+  #props h3 {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-dim);
+    margin: 0 0 12px;
+    font-weight: 600;
+  }
+  .field { margin-bottom: 10px; }
+  .field label {
+    display: block;
+    font-size: 11px;
+    color: var(--text-dim);
+    margin-bottom: 4px;
+  }
+  .field input, .field select, .field textarea {
+    width: 100%;
+    padding: 6px 8px;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    color: var(--text);
+    font-size: 12px;
+    font-family: inherit;
+  }
+  .field input[type="color"] { padding: 2px; height: 30px; }
+  .field-row { display: flex; gap: 8px; }
+  .field-row .field { flex: 1; }
+  .empty-state {
+    color: var(--text-dim);
+    font-size: 12px;
+    line-height: 1.6;
+    margin-top: 4px;
+  }
+  .delete-btn {
+    width: 100%; padding: 8px; margin-top: 14px;
+    background: #3a1f24; color: #ff8a8a; border: 1px solid #5a2c33;
+    border-radius: 6px; cursor: pointer; font-size: 12px;
+  }
+  .delete-btn:hover { background: #4a262d; }
+
+  #export-modal {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.6);
+    display: none; align-items: center; justify-content: center; z-index: 100;
+  }
+  #export-modal.open { display: flex; }
+  #export-modal .box {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 8px; width: 600px; max-height: 80vh;
+    display: flex; flex-direction: column; padding: 16px;
+  }
+  #export-modal textarea {
+    flex: 1; min-height: 300px; background: #111;
+    color: #c9f7c9; font-family: monospace; font-size: 11px;
+    border: 1px solid var(--border); border-radius: 6px; padding: 10px;
+  }
+  #export-modal .modal-actions { display: flex; gap: 8px; margin-top: 10px; }
+  #export-modal button {
+    padding: 8px 14px; border-radius: 6px; cursor: pointer; font-size: 12px;
+    background: var(--accent); color: #fff; border: none; font-weight: 600;
+  }
+  #export-modal button.secondary { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); }
+
+  #toolbar {
+    position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
+    background: var(--panel); border: 1px solid var(--border); border-radius: 8px;
+    padding: 6px 10px; font-size: 11px; color: var(--text-dim);
+    z-index: 5;
+  }
+</style>
+</head>
+<body>
+
+<div id="palette">
+  <h3>Components</h3>
+  <button class="palette-btn" data-type="text"><span class="swatch" style="background:#7c5cff"></span> Text</button>
+  <button class="palette-btn" data-type="score_card"><span class="swatch" style="background:#66ffca"></span> Score card</button>
+  <button class="palette-btn" data-type="donut_chart"><span class="swatch" style="background:#fff069;border-radius:50%"></span> Donut chart</button>
+  <button class="palette-btn" data-type="bar_chart"><span class="swatch" style="background:#09b260"></span> Bar chart</button>
+  <button class="palette-btn" data-type="rect"><span class="swatch" style="background:#9b79e6"></span> Rectangle</button>
+
+  <div class="file-actions">
+    <h3>Layout</h3>
+    <button id="export-btn">Export JSON</button>
+    <button class="secondary" id="import-btn">Import JSON</button>
+    <input type="file" id="import-file" accept=".json" style="display:none">
+    <button class="secondary" id="clear-btn">Clear canvas</button>
+  </div>
+</div>
+
+<div id="canvas-wrap">
+  <div id="page">
+    <div id="toolbar">446.25 × 631.5 pt page · click a component to edit · drag corner to resize</div>
+  </div>
+</div>
+
+<div id="props">
+  <h3>Properties</h3>
+  <div id="props-content">
+    <p class="empty-state">Click a component on the canvas to edit its data binding and style, or add one from the palette on the left.</p>
+    <p class="empty-state">When you're done, click <strong>Export JSON</strong> — the output matches the schema your Python renderer (<code>renderer/schema.py</code>) expects directly.</p>
+  </div>
+</div>
+
+<div id="export-modal">
+  <div class="box">
+    <h3 style="margin:0 0 10px;font-size:13px;">Exported layout schema</h3>
+    <textarea id="export-output" readonly></textarea>
+    <div class="modal-actions">
+      <button id="copy-btn">Copy to clipboard</button>
+      <button id="download-btn">Download .json</button>
+      <button class="secondary" id="close-modal">Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const PAGE_W_PT = 446.25;
+const PAGE_H_PT = 631.5;
+const SCALE = 580 / PAGE_W_PT; // ~1.3
+
+const page = document.getElementById('page');
+const propsContent = document.getElementById('props-content');
+
+let components = [];
+let selectedId = null;
+let idCounter = 1;
+
+const DEFAULTS = {
+  text:        { w: 200, h: 30,  style: { fontSize: 10, font: 'Helvetica', color: '#111111', leading: 12 }, binding: '', static: 'Label text' },
+  score_card:  { w: 130, h: 55,  style: { bgColor: '#DAF3E5', color: '#067A42', fontSize: 16, label: 'Score label' }, binding: 'mdii_score', static: '' },
+  donut_chart: { w: 80,  h: 80,  style: { accentColor: '#FFF069', fontSize: 10 }, binding: 'mdii_score', static: '' },
+  bar_chart:   { w: 300, h: 150, style: { fontSize: 8, labelColor: '#111111' }, binding: 'dimension_dict', static: '' },
+  rect:        { w: 200, h: 50,  style: { bgColor: '#EDEDED', radius: 6 }, binding: '', static: '' },
+};
+
+const STYLE_FIELDS = {
+  text:        [['color','color','Text color'], ['fontSize','number','Font size'], ['leading','number','Line height'], ['font','select','Font', ['Helvetica','Helvetica-Bold']]],
+  score_card:  [['bgColor','color','Background'], ['color','color','Number color'], ['fontSize','number','Font size'], ['label','text','Label below number']],
+  donut_chart: [['accentColor','color','Accent color'], ['fontSize','number','Font size']],
+  bar_chart:   [['labelColor','color','Label color'], ['fontSize','number','Font size']],
+  rect:        [['bgColor','color','Background'], ['radius','number','Corner radius']],
+};
+
+function addComponent(type, x = 30, y = 30) {
+  const d = DEFAULTS[type];
+  const comp = {
+    id: `comp_${idCounter++}`,
+    type,
+    x, y,
+    width: d.w,
+    height: d.h,
+    style: JSON.parse(JSON.stringify(d.style)),
+    binding: d.binding,
+    static_content: d.static,
+  };
+  components.push(comp);
+  renderComponent(comp);
+  selectComponent(comp.id);
+}
+
+function renderComponent(comp) {
+  let el = document.getElementById(comp.id);
+  if (!el) {
+    el = document.createElement('div');
+    el.id = comp.id;
+    el.className = `comp comp-type-${comp.type}`;
+    el.innerHTML = `<span class="comp-label"></span><div class="resize-handle"></div>`;
+    page.appendChild(el);
+
+    el.addEventListener('mousedown', (e) => {
+      if (e.target.classList.contains('resize-handle')) return;
+      selectComponent(comp.id);
+      startDrag(e, comp);
+    });
+    el.querySelector('.resize-handle').addEventListener('mousedown', (e) => {
+      e.stopPropagation();
+      selectComponent(comp.id);
+      startResize(e, comp);
+    });
+  }
+  el.style.left = comp.x + 'px';
+  el.style.top = comp.y + 'px';
+  el.style.width = comp.width + 'px';
+  el.style.height = comp.height + 'px';
+
+  // visual preview
+  const label = el.querySelector('.comp-label');
+  const bindingText = comp.binding ? `{{${comp.binding}}}` : (comp.static_content || '');
+  label.textContent = `${comp.type}\n${bindingText}`;
+
+  if (comp.type === 'score_card' || comp.type === 'rect') {
+    el.style.background = comp.style.bgColor || '#EDEDED';
+    el.style.borderRadius = (comp.style.radius ?? 6) + 'px';
+    el.style.color = comp.style.color || '#111';
+  } else if (comp.type === 'donut_chart') {
+    el.style.background = `conic-gradient(${comp.style.accentColor || '#FFF069'} 0deg 180deg, #515151 180deg 360deg)`;
+    el.style.color = '#fff';
+  } else if (comp.type === 'text') {
+    el.style.background = 'rgba(124,92,255,0.06)';
+    el.style.color = comp.style.color || '#111';
+    el.style.fontWeight = comp.style.font === 'Helvetica-Bold' ? '700' : '400';
+    el.style.fontSize = Math.max(8, (comp.style.fontSize || 10)) + 'px';
+  } else if (comp.type === 'bar_chart') {
+    el.style.color = '#444';
+  }
+  el.classList.toggle('selected', comp.id === selectedId);
+}
+
+function startDrag(e, comp) {
+  const startX = e.clientX, startY = e.clientY;
+  const origX = comp.x, origY = comp.y;
+  function move(ev) {
+    comp.x = Math.max(0, origX + (ev.clientX - startX));
+    comp.y = Math.max(0, origY + (ev.clientY - startY));
+    renderComponent(comp);
+  }
+  function up() {
+    document.removeEventListener('mousemove', move);
+    document.removeEventListener('mouseup', up);
+  }
+  document.addEventListener('mousemove', move);
+  document.addEventListener('mouseup', up);
+}
+
+function startResize(e, comp) {
+  const startX = e.clientX, startY = e.clientY;
+  const origW = comp.width, origH = comp.height;
+  function move(ev) {
+    comp.width = Math.max(20, origW + (ev.clientX - startX));
+    comp.height = Math.max(20, origH + (ev.clientY - startY));
+    renderComponent(comp);
+  }
+  function up() {
+    document.removeEventListener('mousemove', move);
+    document.removeEventListener('mouseup', up);
+  }
+  document.addEventListener('mousemove', move);
+  document.addEventListener('mouseup', up);
+}
+
+function selectComponent(id) {
+  selectedId = id;
+  components.forEach(renderComponent);
+  renderProps();
+}
+
+function renderProps() {
+  const comp = components.find(c => c.id === selectedId);
+  if (!comp) {
+    propsContent.innerHTML = `<p class="empty-state">Click a component on the canvas to edit its data binding and style, or add one from the palette on the left.</p>`;
+    return;
+  }
+
+  let html = `
+    <div class="field">
+      <label>Component ID</label>
+      <input type="text" value="${comp.id}" data-prop="id">
+    </div>
+    <div class="field">
+      <label>Type</label>
+      <input type="text" value="${comp.type}" disabled>
+    </div>
+    <div class="field-row">
+      <div class="field"><label>X (px)</label><input type="number" value="${Math.round(comp.x)}" data-prop="x"></div>
+      <div class="field"><label>Y (px)</label><input type="number" value="${Math.round(comp.y)}" data-prop="y"></div>
+    </div>
+    <div class="field-row">
+      <div class="field"><label>Width (px)</label><input type="number" value="${Math.round(comp.width)}" data-prop="width"></div>
+      <div class="field"><label>Height (px)</label><input type="number" value="${Math.round(comp.height)}" data-prop="height"></div>
+    </div>
+    <div class="field">
+      <label>Data binding (dotted path, leave empty for static)</label>
+      <input type="text" value="${comp.binding}" placeholder="e.g. tool_name, dimension_dict, narrative.executive_summary" data-prop="binding">
+    </div>
+  `;
+
+  if (comp.type === 'text' || comp.type === 'rect') {
+    html += `
+    <div class="field">
+      <label>Static content ${comp.binding ? '(ignored — binding set)' : ''}</label>
+      <textarea rows="2" data-prop="static_content">${comp.static_content || ''}</textarea>
+    </div>`;
+  }
+
+  html += `<h3 style="margin-top:16px;">Style</h3>`;
+  (STYLE_FIELDS[comp.type] || []).forEach(([key, kind, labelText, options]) => {
+    const val = comp.style[key] ?? '';
+    if (kind === 'color') {
+      html += `<div class="field"><label>${labelText}</label><input type="color" value="${val || '#000000'}" data-style="${key}"></div>`;
+    } else if (kind === 'select') {
+      html += `<div class="field"><label>${labelText}</label><select data-style="${key}">${options.map(o => `<option ${o===val?'selected':''}>${o}</option>`).join('')}</select></div>`;
+    } else {
+      html += `<div class="field"><label>${labelText}</label><input type="${kind}" value="${val}" data-style="${key}"></div>`;
+    }
+  });
+
+  html += `<button class="delete-btn" id="delete-comp">Delete component</button>`;
+  propsContent.innerHTML = html;
+
+  propsContent.querySelectorAll('[data-prop]').forEach(input => {
+    input.addEventListener('input', () => {
+      const prop = input.dataset.prop;
+      let value = input.value;
+      if (['x','y','width','height'].includes(prop)) value = parseFloat(value) || 0;
+      if (prop === 'id') {
+        // rename DOM id too
+        const oldEl = document.getElementById(comp.id);
+        comp.id = value;
+        if (oldEl) oldEl.id = value;
+        selectedId = value;
+      } else {
+        comp[prop] = value;
+      }
+      renderComponent(comp);
+    });
+  });
+
+  propsContent.querySelectorAll('[data-style]').forEach(input => {
+    input.addEventListener('input', () => {
+      const key = input.dataset.style;
+      let value = input.value;
+      if (input.type === 'number') value = parseFloat(value) || 0;
+      comp.style[key] = value;
+      renderComponent(comp);
+    });
+  });
+
+  document.getElementById('delete-comp').addEventListener('click', () => {
+    document.getElementById(comp.id).remove();
+    components = components.filter(c => c.id !== comp.id);
+    selectedId = null;
+    renderProps();
+  });
+}
+
+// click empty canvas deselects
+page.addEventListener('mousedown', (e) => {
+  if (e.target === page) {
+    selectedId = null;
+    components.forEach(renderComponent);
+    renderProps();
+  }
+});
+
+// palette buttons
+document.querySelectorAll('.palette-btn').forEach(btn => {
+  btn.addEventListener('click', () => addComponent(btn.dataset.type));
+});
+
+// --- conversion px <-> pt ---
+function pxToSchema(comp) {
+  return {
+    id: comp.id,
+    type: comp.type,
+    x: round2(comp.x / SCALE),
+    y: round2(PAGE_H_PT - (comp.y / SCALE)),
+    width: round2(comp.width / SCALE),
+    height: round2(comp.height / SCALE),
+    style: comp.style,
+    binding: comp.binding ? { source: comp.binding } : null,
+    static_content: (!comp.binding && comp.static_content) ? comp.static_content : null,
+  };
+}
+function schemaToPx(c) {
+  return {
+    id: c.id,
+    type: c.type,
+    x: c.x * SCALE,
+    y: (PAGE_H_PT - c.y) * SCALE,
+    width: c.width * SCALE,
+    height: c.height * SCALE,
+    style: c.style || {},
+    binding: c.binding ? c.binding.source : '',
+    static_content: c.static_content || '',
+  };
+}
+function round2(n) { return Math.round(n * 100) / 100; }
+
+// --- export ---
+document.getElementById('export-btn').addEventListener('click', () => {
+  const layout = {
+    name: 'canvas_export',
+    pages: [{
+      page_size: [PAGE_W_PT, PAGE_H_PT],
+      components: components.map(pxToSchema),
+    }]
+  };
+  const json = JSON.stringify(layout, null, 2);
+  document.getElementById('export-output').value = json;
+  document.getElementById('export-modal').classList.add('open');
+});
+document.getElementById('close-modal').addEventListener('click', () => {
+  document.getElementById('export-modal').classList.remove('open');
+});
+document.getElementById('copy-btn').addEventListener('click', () => {
+  navigator.clipboard.writeText(document.getElementById('export-output').value);
+});
+document.getElementById('download-btn').addEventListener('click', () => {
+  const blob = new Blob([document.getElementById('export-output').value], {type: 'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'layout_schema.json';
+  a.click();
+});
+
+// --- import ---
+document.getElementById('import-btn').addEventListener('click', () => {
+  document.getElementById('import-file').click();
+});
+document.getElementById('import-file').addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const layout = JSON.parse(reader.result);
+      // clear existing
+      components.forEach(c => { const el = document.getElementById(c.id); if (el) el.remove(); });
+      components = [];
+      selectedId = null;
+      const pageComponents = layout.pages?.[0]?.components || [];
+      pageComponents.forEach(c => {
+        const conv = schemaToPx(c);
+        components.push(conv);
+        idCounter = Math.max(idCounter, parseInt((c.id||'').replace(/\D/g,'')||0) + 1);
+        renderComponent(conv);
+      });
+      renderProps();
+    } catch (err) {
+      alert('Invalid layout JSON: ' + err.message);
+    }
+  };
+  reader.readAsText(file);
+});
+
+// --- clear ---
+document.getElementById('clear-btn').addEventListener('click', () => {
+  if (!confirm('Clear all components from the canvas?')) return;
+  components.forEach(c => { const el = document.getElementById(c.id); if (el) el.remove(); });
+  components = [];
+  selectedId = null;
+  renderProps();
+});
+</script>
+
+</body>
+</html>

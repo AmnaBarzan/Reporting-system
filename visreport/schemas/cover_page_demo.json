@@ -1,0 +1,93 @@
+{
+  "name": "cover_page_demo",
+  "pages": [
+    {
+      "page_size": [446.25, 631.5],
+      "components": [
+        {
+          "id": "header_bg",
+          "type": "rect",
+          "x": 0, "y": 631.5, "width": 446.25, "height": 50,
+          "style": { "bgColor": "#9B79E6", "radius": 0 }
+        },
+        {
+          "id": "report_title",
+          "type": "text",
+          "x": 20, "y": 622, "width": 400, "height": 30,
+          "style": { "fontSize": 14, "font": "Helvetica-Bold", "color": "#FFFFFF" },
+          "static_content": "Inclusiveness Evaluation Report"
+        },
+        {
+          "id": "tool_name",
+          "type": "text",
+          "x": 20, "y": 568, "width": 400, "height": 30,
+          "style": { "fontSize": 18, "font": "Helvetica-Bold", "color": "#111111" },
+          "binding": { "source": "tool_name" }
+        },
+        {
+          "id": "overall_donut",
+          "type": "donut_chart",
+          "x": 20, "y": 540, "width": 80, "height": 80,
+          "style": { "accentColor": "#FFF069" },
+          "binding": { "source": "mdii_score" }
+        },
+        {
+          "id": "best_dim_label",
+          "type": "text",
+          "x": 120, "y": 540, "width": 150, "height": 16,
+          "style": { "fontSize": 9, "color": "#5E5E5E" },
+          "static_content": "Strongest Dimension"
+        },
+        {
+          "id": "best_dim_card",
+          "type": "score_card",
+          "x": 120, "y": 524, "width": 140, "height": 50,
+          "style": { "bgColor": "#DAF3E5", "color": "#067A42", "fontSize": 16, "label": "Beneficial Impact" },
+          "binding": { "source": "best_score" }
+        },
+        {
+          "id": "worst_dim_label",
+          "type": "text",
+          "x": 280, "y": 540, "width": 150, "height": 16,
+          "style": { "fontSize": 9, "color": "#5E5E5E" },
+          "static_content": "Weakest Dimension"
+        },
+        {
+          "id": "worst_dim_card",
+          "type": "score_card",
+          "x": 280, "y": 524, "width": 140, "height": 50,
+          "style": { "bgColor": "#FFFDE5", "color": "#FF2A2A", "fontSize": 16, "label": "Co-Creation and Governance" },
+          "binding": { "source": "worst_score" }
+        },
+        {
+          "id": "dimension_chart_label",
+          "type": "text",
+          "x": 20, "y": 460, "width": 400, "height": 16,
+          "style": { "fontSize": 10, "font": "Helvetica-Bold", "color": "#111111" },
+          "static_content": "Dimension Performance Overview"
+        },
+        {
+          "id": "dimension_bar_chart",
+          "type": "bar_chart",
+          "x": 20, "y": 440, "width": 400, "height": 160,
+          "style": { "fontSize": 8 },
+          "binding": { "source": "dimension_dict" }
+        },
+        {
+          "id": "exec_summary_label",
+          "type": "text",
+          "x": 20, "y": 260, "width": 400, "height": 16,
+          "style": { "fontSize": 10, "font": "Helvetica-Bold", "color": "#111111" },
+          "static_content": "Executive Summary"
+        },
+        {
+          "id": "exec_summary_text",
+          "type": "text",
+          "x": 20, "y": 240, "width": 400, "height": 150,
+          "style": { "fontSize": 8.5, "leading": 12, "color": "#333333" },
+          "binding": { "source": "narrative.executive_summary" }
+        }
+      ]
+    }
+  ]
+}
